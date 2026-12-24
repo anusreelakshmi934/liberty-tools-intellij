@@ -27,7 +27,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.Map;
 
 import static com.intellij.remoterobot.search.locators.Locators.byXpath;
@@ -320,13 +319,9 @@ public abstract class SingleModMPProjectTestCommon {
      */
     @AfterEach
     public void afterEach(TestInfo info) {
-        // Diagnostics: determine whether the dev mode command is still running in the terminal tab
-        // after the Liberty server stopped.
-        logTerminalState(info.getDisplayName() + ". Before terminal cleanup");
         if (shouldCleanupTerminal) {
             cleanAndResetTerminal();
         }
-        UIBotTestUtils.saveScreenshot(remoteRobot, "afterEach-after-cleanup");
         TestUtils.printTrace(TestUtils.TraceSevLevel.INFO, this.getClass().getSimpleName() + "." + info.getDisplayName() + ". Exit");
         TestUtils.detectFatalError();
     }
@@ -1459,21 +1454,6 @@ public abstract class SingleModMPProjectTestCommon {
         } catch (UnsupportedFlavorException | IOException e) {
             return ""; // shouldn't happen
         }
-    }
-
-    /**
-     * Logs the last lines of the focused terminal and saves a screenshot. If the dev mode command has ended,
-     * the shell prompt is the last line. If it is still running, the dev mode output is shown instead.
-     *
-     * @param context Text identifying the caller in the trace.
-     */
-    private void logTerminalState(String context) {
-        UIBotTestUtils.saveScreenshot(remoteRobot, "afterEach-before-cleanup");
-        String buffer = terminalCopyBuffer();
-        String[] lines = buffer.stripTrailing().split("\\R");
-        int start = Math.max(0, lines.length - 15);
-        TestUtils.printTrace(TestUtils.TraceSevLevel.INFO, context + ". Last terminal lines:"
-                + System.lineSeparator() + String.join(System.lineSeparator(), Arrays.copyOfRange(lines, start, lines.length)));
     }
 
     /**
